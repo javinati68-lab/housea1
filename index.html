@@ -1,0 +1,2387 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mr. Rocha’s English Class: House Vocabulary</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #cbd5e1;
+      --accent-blue: #2563eb;
+      --accent-glow: rgba(59, 130, 246, 0.55);
+    }
+
+    html.dark {
+      --bg-primary: #0b1120;
+      --bg-card: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --border-subtle: #334155;
+      --accent-blue: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.6);
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
+      line-height: 1.65;
+    }
+
+    /* Shiny Blue Border for Name, Date, and Answer Boxes */
+    .shiny-blue-box {
+      border: 2px solid #2563eb !important;
+      box-shadow: 0 0 10px rgba(37, 99, 235, 0.45), inset 0 0 4px rgba(59, 130, 246, 0.25) !important;
+      transition: all 0.25s ease;
+      background-color: #ffffff;
+      color: #0f172a;
+    }
+
+    html.dark .shiny-blue-box {
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55), inset 0 0 5px rgba(56, 189, 248, 0.3) !important;
+      background-color: #0f172a;
+      color: #f8fafc;
+    }
+
+    .shiny-blue-box:focus {
+      outline: none;
+      border-color: #60a5fa !important;
+      box-shadow: 0 0 16px rgba(59, 130, 246, 0.8), inset 0 0 6px rgba(96, 165, 250, 0.4) !important;
+    }
+
+    .shiny-blue-box:disabled, .locked-field {
+      opacity: 0.92;
+      cursor: not-allowed;
+    }
+
+    /* Media Fitting */
+    .media-full {
+      width: 100%;
+      height: auto;
+      max-height: 560px;
+      object-fit: contain;
+      border-radius: 0.75rem;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Puzzle Grid */
+    .puzzle-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 2px;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background-color: #1e293b;
+      border: 3px solid #2563eb;
+      box-shadow: 0 0 14px rgba(37, 99, 235, 0.5);
+      border-radius: 0.75rem;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .puzzle-tile {
+      width: 100%;
+      height: 100%;
+      background-repeat: no-repeat;
+      cursor: grab;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .puzzle-tile:active {
+      cursor: grabbing;
+      transform: scale(0.97);
+      z-index: 10;
+    }
+
+    .puzzle-tile.selected-tile {
+      outline: 3px solid #facc15;
+      z-index: 20;
+      transform: scale(0.96);
+    }
+
+    /* Syntax Word Chips */
+    .word-chip {
+      cursor: grab;
+      user-select: none;
+      transition: all 0.18s ease;
+    }
+    .word-chip:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+
+    .drop-zone {
+      min-height: 54px;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .drop-zone.drag-over {
+      background-color: rgba(59, 130, 246, 0.15);
+      border-style: dashed;
+    }
+
+    /* Section visibility */
+    .activity-section {
+      display: none;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+    .activity-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Print Styles: Start at top of page cleanly */
+    @media print {
+      @page {
+        margin: 0.5in;
+        size: auto;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print, header nav, #nav-pills-bar, #intro-card, .activity-section {
+        display: none !important;
+      }
+      #results-section {
+        display: block !important;
+        position: static !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .print-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md font-extrabold text-lg">
+            🏠
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Mr. Rocha’s English Class: <span class="text-blue-600 dark:text-sky-400">House Vocabulary</span>
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Interactive Digital Worksheet • Theme: The House</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Dark / Light Mode Toggle -->
+          <button id="theme-toggle" type="button" onclick="toggleTheme()"
+            class="px-3 py-2 rounded-xl font-semibold text-sm flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 transition shadow-sm"
+            aria-label="Toggle Dark and Light Mode">
+            <span id="theme-icon">🌙</span>
+            <span id="theme-label" class="hidden sm:inline">Dark Mode</span>
+          </button>
+
+          <!-- Submit Button (Always accessible so user can submit anytime) -->
+          <button type="button" onclick="submitWorksheet()"
+            class="px-4 py-2 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-md transition flex items-center gap-1.5">
+            <span>📊</span>
+            <span>Submit & Results</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3">
+        <div class="flex justify-between items-center text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">
+          <span id="progress-label">Worksheet Progress: 0 of 10 Activities Checked</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Activity Jump Pills -->
+    <div id="nav-pills-bar" class="bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 px-4 py-2 overflow-x-auto">
+      <div class="max-w-6xl mx-auto flex items-center gap-1.5 min-w-max">
+        <button onclick="goToSection(0)" id="pill-0" class="nav-pill px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition">Intro</button>
+        <button onclick="goToSection(1)" id="pill-1" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">1. Video</button>
+        <button onclick="goToSection(2)" id="pill-2" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">2. Comic</button>
+        <button onclick="goToSection(3)" id="pill-3" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">3. Conversation</button>
+        <button onclick="goToSection(4)" id="pill-4" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">4. Vocabulary</button>
+        <button onclick="goToSection(5)" id="pill-5" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">5. Dictation</button>
+        <button onclick="goToSection(6)" id="pill-6" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">6. Brain Break</button>
+        <button onclick="goToSection(7)" id="pill-7" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">7. Reading</button>
+        <button onclick="goToSection(8)" id="pill-8" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">8. Syntax</button>
+        <button onclick="goToSection(9)" id="pill-9" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">9. Morphology</button>
+        <button onclick="goToSection(10)" id="pill-10" class="nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition">10. Fluency</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Student Information Bar (Always visible except on print results) -->
+    <section id="student-info-bar" class="bg-white dark:bg-slate-800 rounded-2xl shadow-md border border-slate-200 dark:border-slate-700 p-5 mb-6 no-print">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label for="student-name" class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+            👤 Student Full Name
+          </label>
+          <input type="text" id="student-name" placeholder="Type your full name here..."
+            class="shiny-blue-box w-full px-4 py-2.5 rounded-xl text-base font-medium" />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+            📅 Select Date (Dropdown Calendar)
+          </label>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="cal-month" aria-label="Month" class="shiny-blue-box px-3 py-2.5 rounded-xl text-sm font-semibold">
+              <option value="">Month</option>
+              <option value="January">January</option>
+              <option value="February">February</option>
+              <option value="March">March</option>
+              <option value="April">April</option>
+              <option value="May">May</option>
+              <option value="June">June</option>
+              <option value="July">July</option>
+              <option value="August">August</option>
+              <option value="September">September</option>
+              <option value="October">October</option>
+              <option value="November">November</option>
+              <option value="December">December</option>
+            </select>
+            <select id="cal-day" aria-label="Day" class="shiny-blue-box px-3 py-2.5 rounded-xl text-sm font-semibold">
+              <option value="">Day</option>
+            </select>
+            <select id="cal-year" aria-label="Year" class="shiny-blue-box px-3 py-2.5 rounded-xl text-sm font-semibold">
+              <option value="">Year</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 0: INTRODUCTION (Only place where Image1 is displayed) -->
+    <section id="section-0" class="activity-section active bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="text-center max-w-3xl mx-auto mb-6">
+        <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-blue-100 text-blue-700 dark:bg-sky-900/60 dark:text-sky-300 mb-3">
+          Welcome to Class
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">
+          Explore Rooms, Furniture & Everyday Home Objects
+        </h2>
+        <p class="text-slate-600 dark:text-slate-300 text-base">
+          Complete the 10 interactive activities below to master English house vocabulary, listening, reading, syntax, morphology, and pronunciation. Enter your name and date above, check your answers in each section, and click <strong>Submit & Results</strong> when ready.
+        </p>
+      </div>
+
+      <!-- Image1 ONLY in Introduction -->
+      <div class="my-6 bg-slate-100 dark:bg-slate-900/70 p-3 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image1.jpg" onerror="handleImgFallback(this, 'Image1')" alt="The House Welcome Illustration" class="media-full" />
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 my-6 text-center text-xs font-semibold">
+        <div class="p-3 rounded-xl bg-blue-50 dark:bg-slate-700/60 text-blue-800 dark:text-sky-300">🎬 1. Video</div>
+        <div class="p-3 rounded-xl bg-indigo-50 dark:bg-slate-700/60 text-indigo-800 dark:text-indigo-300">💬 2. Comic</div>
+        <div class="p-3 rounded-xl bg-purple-50 dark:bg-slate-700/60 text-purple-800 dark:text-purple-300">🗣️ 3. Dialogue</div>
+        <div class="p-3 rounded-xl bg-pink-50 dark:bg-slate-700/60 text-pink-800 dark:text-pink-300">🔊 4. Vocabulary</div>
+        <div class="p-3 rounded-xl bg-rose-50 dark:bg-slate-700/60 text-rose-800 dark:text-rose-300">✍️ 5. Dictation</div>
+        <div class="p-3 rounded-xl bg-amber-50 dark:bg-slate-700/60 text-amber-800 dark:text-amber-300">🧩 6. Brain Break</div>
+        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-slate-700/60 text-emerald-800 dark:text-emerald-300">📖 7. Reading</div>
+        <div class="p-3 rounded-xl bg-teal-50 dark:bg-slate-700/60 text-teal-800 dark:text-teal-300">🔀 8. Syntax</div>
+        <div class="p-3 rounded-xl bg-cyan-50 dark:bg-slate-700/60 text-cyan-800 dark:text-cyan-300">🧬 9. Morphology</div>
+        <div class="p-3 rounded-xl bg-sky-50 dark:bg-slate-700/60 text-sky-800 dark:text-sky-300">🎵 10. Fluency</div>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(1)"
+          class="px-6 py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition flex items-center gap-2">
+          <span>Start Activity 1</span>
+          <span>➡️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 1: VIDEO DISCUSSION -->
+    <section id="section-1" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-blue-100 text-blue-700 dark:bg-sky-900/60 dark:text-sky-300">Activity 1 of 10</span>
+        <span id="status-1" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🎬 Video Discussion</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Watch the video carefully. Tell Mr. Rocha about the video by writing <strong>3 sentences</strong> below.
+      </p>
+
+      <!-- Video1 using full available space -->
+      <div class="w-full mb-6 bg-black rounded-2xl overflow-hidden shadow-md">
+        <video id="video1" controls class="w-full h-auto max-h-[580px] object-contain block">
+          <source src="Video1.mp4" type="video/mp4" />
+          <source src="Video1.webm" type="video/webm" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <!-- CEFR Pre-A1 Sample Sentence -->
+      <div class="p-4 rounded-xl bg-blue-50 dark:bg-slate-900/80 border-l-4 border-blue-600 dark:border-sky-400 mb-6">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-sky-400 mb-1">
+          Sample Sentence (CEFR Pre-A1 Level):
+        </p>
+        <p class="text-base font-semibold text-slate-800 dark:text-slate-100">
+          "The house is big and nice."
+        </p>
+      </div>
+
+      <!-- 3 Sentence Inputs -->
+      <div class="space-y-4">
+        <div>
+          <label for="act1-s1" class="block text-sm font-bold mb-1">Sentence 1:</label>
+          <input type="text" id="act1-s1" placeholder="Write your first sentence about the video..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act1-fb1" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="act1-s2" class="block text-sm font-bold mb-1">Sentence 2:</label>
+          <input type="text" id="act1-s2" placeholder="Write your second sentence about the video..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act1-fb2" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="act1-s3" class="block text-sm font-bold mb-1">Sentence 3:</label>
+          <input type="text" id="act1-s3" placeholder="Write your third sentence about the video..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act1-fb3" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+      </div>
+
+      <div id="act1-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <!-- Check & Nav Buttons -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(0)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-1" onclick="checkActivity1()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(2)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 2: COMIC -->
+    <section id="section-2" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">Activity 2 of 10</span>
+        <span id="status-2" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">💬 Comic Story</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Read the story from the comic below and write <strong>3 sentences</strong> about what happens in the story.
+      </p>
+
+      <!-- Image2 using all space available -->
+      <div class="w-full mb-6 bg-slate-100 dark:bg-slate-900/70 p-2 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image2.jpg" onerror="handleImgFallback(this, 'Image2')" alt="House Comic Story" class="w-full h-auto object-contain rounded-xl block" />
+      </div>
+
+      <!-- Simple Sample Sentence -->
+      <div class="p-4 rounded-xl bg-indigo-50 dark:bg-slate-900/80 border-l-4 border-indigo-600 dark:border-indigo-400 mb-6">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 mb-1">
+          Simple Sample Sentence:
+        </p>
+        <p class="text-base font-semibold text-slate-800 dark:text-slate-100">
+          "The family is in the kitchen."
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="act2-s1" class="block text-sm font-bold mb-1">Sentence 1:</label>
+          <input type="text" id="act2-s1" placeholder="Write your first sentence about the comic..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act2-fb1" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="act2-s2" class="block text-sm font-bold mb-1">Sentence 2:</label>
+          <input type="text" id="act2-s2" placeholder="Write your second sentence about the comic..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act2-fb2" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+        <div>
+          <label for="act2-s3" class="block text-sm font-bold mb-1">Sentence 3:</label>
+          <input type="text" id="act2-s3" placeholder="Write your third sentence about the comic..."
+            class="shiny-blue-box w-full px-4 py-3 rounded-xl text-base" />
+          <p id="act2-fb3" class="text-sm font-semibold mt-1 hidden"></p>
+        </div>
+      </div>
+
+      <div id="act2-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(1)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-2" onclick="checkActivity2()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(3)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 3: CONVERSATION (16 lines A2, Person A shown, Person B mixed dropdowns with cross-out, unnumbered) -->
+    <section id="section-3" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-purple-100 text-purple-700 dark:bg-purple-900/60 dark:text-purple-300">Activity 3 of 10</span>
+        <span id="status-3" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🗣️ Conversation: A Tour of My House (CEFR A2)</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Person A is showing Person B around her house and telling her about the things inside. Read Person A’s lines and choose the matching response for Person B from each dropdown menu. Previously chosen options are crossed out in other dropdowns.
+      </p>
+
+      <!-- Image4 fitting completely and correctly -->
+      <div class="mb-6 bg-slate-100 dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image4.jpg" onerror="handleImgFallback(this, 'Image4')" alt="House Tour Conversation" class="media-full" />
+      </div>
+
+      <!-- 16-Line Dialogue Container (8 turns for Person A, 8 responses for Person B) -->
+      <div id="conversation-container" class="space-y-4"></div>
+
+      <div id="act3-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(2)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-3" onclick="checkActivity3()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(4)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 4: VOCABULARY (Image3 full space, Listen and Repeat) -->
+    <section id="section-4" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-pink-100 text-pink-700 dark:bg-pink-900/60 dark:text-pink-300">Activity 4 of 10</span>
+        <span id="status-4" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🔊 House Vocabulary: Listen and Repeat</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Study the vocabulary chart below. Click each speaker button to <strong>listen and repeat</strong> the house words aloud, then mark each item as practiced before checking Activity 4.
+      </p>
+
+      <!-- Image3 using all space available -->
+      <div class="w-full mb-6 bg-slate-100 dark:bg-slate-900/70 p-2 sm:p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image3.jpg" onerror="handleImgFallback(this, 'Image3')" alt="House Vocabulary Chart" class="w-full h-auto object-contain rounded-xl block" />
+      </div>
+
+      <!-- Interactive Listen & Repeat Cards -->
+      <div id="vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 mb-4"></div>
+
+      <div id="act4-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(3)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-4" onclick="checkActivity4()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(5)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 5: DICTATION (Image4 + Audio1-Audio8 + Answer Key check) -->
+    <section id="section-5" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300">Activity 5 of 10</span>
+        <span id="status-5" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">✍️ Dictation: Listen and Write</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Listen to each audio recording (Audio 1 through Audio 8) and write the exact sentence you hear on the line below it. Remember capital letters and periods!
+      </p>
+
+      <!-- Image4 fitting completely and correctly -->
+      <div class="mb-6 bg-slate-100 dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image4.jpg" onerror="handleImgFallback(this, 'Image4')" alt="House Dictation Illustration" class="media-full" />
+      </div>
+
+      <div id="dictation-list" class="space-y-5"></div>
+
+      <div id="act5-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(4)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-5" onclick="checkActivity5()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(6)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 6: BRAIN BREAK (Image5 24-piece drag-and-drop puzzle, target image, timer, Do Again) -->
+    <section id="section-6" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300">Activity 6 of 10</span>
+        <span id="status-6" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🧩 Brain Break: 24-Piece House Puzzle</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Drag and drop (or tap two tiles to swap) the 24 shuffled squares on the puzzle board to recreate the target picture!
+      </p>
+
+      <!-- Timer & Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl bg-amber-50 dark:bg-slate-900/80 border border-amber-200 dark:border-slate-700 mb-6">
+        <div class="flex items-center gap-4">
+          <div class="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+            ⏱️ Time: <span id="puzzle-timer" class="text-blue-600 dark:text-sky-400 font-mono text-base">00:00</span>
+          </div>
+          <div class="text-sm font-extrabold text-slate-800 dark:text-slate-100">
+            ✅ Correct Squares: <span id="puzzle-correct-count" class="text-emerald-600 dark:text-emerald-400">0</span> / 24
+          </div>
+        </div>
+        <button type="button" id="puzzle-reset-btn" onclick="initPuzzle(true)"
+          class="px-4 py-2 rounded-xl font-bold text-sm text-white bg-amber-600 hover:bg-amber-700 shadow transition">
+          🔄 Do Again
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <!-- Puzzle Canvas (24 Squares: 6x4) -->
+        <div class="lg:col-span-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            Interactive Puzzle Board (Drag & Drop Squares):
+          </p>
+          <div id="puzzle-board" class="puzzle-grid"></div>
+        </div>
+
+        <!-- Target Image5 Reference -->
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            Target Image (Image5):
+          </p>
+          <div class="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border-2 border-blue-500/60">
+            <img id="target-image5" src="Image5.jpg" onerror="handleImgFallback(this, 'Image5')" alt="Target House Puzzle Image" class="w-full h-auto rounded-lg object-contain" />
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">
+            Tip: Drag one square onto another square to swap their positions. On phones or tablets, you can also tap one square and tap another to swap!
+          </p>
+        </div>
+      </div>
+
+      <div id="act6-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(5)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-6" onclick="checkActivity6()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(7)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 7: READING COMPREHENSION (Image4 + Audio9 + Passage + 6 Questions) -->
+    <section id="section-7" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">Activity 7 of 10</span>
+        <span id="status-7" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">📖 Reading Comprehension: Things in My House</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Listen to Audio 9 and read the passage carefully. Then select the correct answer (A, B, or C) for each of the 6 questions.
+      </p>
+
+      <!-- Image4 fitting completely and correctly -->
+      <div class="mb-5 bg-slate-100 dark:bg-slate-900/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <img src="Image4.jpg" onerror="handleImgFallback(this, 'Image4')" alt="Things in My House Illustration" class="media-full" />
+      </div>
+
+      <!-- Audio9 Player -->
+      <div class="p-4 rounded-xl bg-emerald-50 dark:bg-slate-900/80 border border-emerald-200 dark:border-slate-700 mb-6">
+        <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mb-2">
+          🎧 Listen to the Reading Passage (Audio 9):
+        </p>
+        <audio controls class="w-full">
+          <source src="Audio9.mp3" type="audio/mpeg" />
+          <source src="Audio9.wav" type="audio/wav" />
+          Your browser does not support the audio element.
+        </audio>
+      </div>
+
+      <!-- Reading Passage -->
+      <article class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border-2 border-blue-500/40 mb-6 shadow-inner">
+        <h3 class="text-xl font-extrabold text-blue-700 dark:text-sky-400 mb-3">Things in My House</h3>
+        <p class="text-base sm:text-lg leading-relaxed text-slate-800 dark:text-slate-100">
+          My house is small but nice. There are many things in it. In the kitchen, there is a refrigerator, a stove, and a sink. My family cooks food there every day. In the living room, there is a sofa, a television, and a lamp. We watch movies and relax there. My bedroom has a bed, a desk, and a chair. I sleep and do my homework in my room. The bathroom has a toilet, a sink, and a shower. I brush my teeth there every morning. There is also a dining table in the house. My family eats breakfast and dinner together at the table. I like my house because it is comfortable and clean.
+        </p>
+      </article>
+
+      <!-- 6 Multiple Choice Questions -->
+      <div id="reading-questions" class="space-y-5"></div>
+
+      <div id="act7-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(6)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-7" onclick="checkActivity7()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(8)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 8: SYNTAX (10 CEFR A1 House Sentences, Shuffled Drag & Drop + Read Aloud Audio Button) -->
+    <section id="section-8" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-teal-100 text-teal-700 dark:bg-teal-900/60 dark:text-teal-300">Activity 8 of 10</span>
+        <span id="status-8" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🔀 Syntax: Build House Sentences (CEFR A1)</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Drag and drop (or click/tap) the shuffled words into the answer box to build 10 correct A1 sentences describing things in a house. Click the <strong>🔊 Listen</strong> button on each row to hear the complete sentence read aloud.
+      </p>
+
+      <div id="syntax-container" class="space-y-6"></div>
+
+      <div id="act8-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(7)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-8" onclick="checkActivity8()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(9)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 9: MORPHOLOGY (Grade 4: 3 common prefixes & suffixes with meanings, sample words/sentences, 12 sentences) -->
+    <section id="section-9" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-cyan-100 text-cyan-800 dark:bg-cyan-900/60 dark:text-cyan-300">Activity 9 of 10</span>
+        <span id="status-9" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🧬 Morphology: Prefixes & Suffixes Around the House (Grade 4)</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Learn how prefixes (added to the beginning of a base word) and suffixes (added to the end of a base word) change the meaning of words we use at home. Study the guide, then complete the 12 sentences.
+      </p>
+
+      <!-- Grade 4 Morphology Reference Guide: 3 Common Prefixes & 3 Common Suffixes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-7">
+        <!-- 3 Common Prefixes -->
+        <div class="p-5 rounded-2xl bg-cyan-50/80 dark:bg-slate-900/90 border border-cyan-200 dark:border-slate-700">
+          <h3 class="text-lg font-extrabold text-cyan-800 dark:text-cyan-300 mb-3">3 Common Prefixes (Word Beginnings)</h3>
+          <div class="space-y-3 text-sm">
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-blue-600 dark:text-sky-400">1. un- = "not" or "opposite of"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> unlock, untidy, unsafe</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"Please <strong>unlock</strong> the front door when you get home."</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-blue-600 dark:text-sky-400">2. re- = "again" or "back"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> repaint, rebuild, rearrange</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"We will <strong>repaint</strong> the bedroom walls blue."</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-blue-600 dark:text-sky-400">3. pre- = "before"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> preheat, prewash, preplan</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"Mom likes to <strong>preheat</strong> the oven before baking."</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Common Suffixes -->
+        <div class="p-5 rounded-2xl bg-indigo-50/80 dark:bg-slate-900/90 border border-indigo-200 dark:border-slate-700">
+          <h3 class="text-lg font-extrabold text-indigo-800 dark:text-indigo-300 mb-3">3 Common Suffixes (Word Endings)</h3>
+          <div class="space-y-3 text-sm">
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-indigo-600 dark:text-indigo-400">1. -ful = "full of"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> helpful, peaceful, colorful</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"The rug in the living room is bright and <strong>colorful</strong>."</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-indigo-600 dark:text-indigo-400">2. -less = "without"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> spotless, cordless, careless</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"After sweeping, the kitchen floor looks <strong>spotless</strong>."</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <p class="font-extrabold text-indigo-600 dark:text-indigo-400">3. -er = "a person or thing that does an action"</p>
+              <p class="text-slate-600 dark:text-slate-300"><strong>Sample Words:</strong> toaster, washer, cleaner</p>
+              <p class="italic text-slate-700 dark:text-slate-200 mt-1">"Put two slices of bread inside the kitchen <strong>toaster</strong>."</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 12 Morphology Practice Sentences -->
+      <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-4">Complete the 12 House Sentences:</h3>
+      <div id="morphology-questions" class="space-y-4"></div>
+
+      <div id="act9-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(8)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-9" onclick="checkActivity9()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="goToSection(10)"
+          class="px-5 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md transition">
+          Next ➡️
+        </button>
+      </div>
+    </section>
+
+    <!-- ACTIVITY 10: FLUENCY AND PRONUNCIATION (Video2 + Hey Jude every 15th word omitted) -->
+    <section id="section-10" class="activity-section bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <span class="px-3 py-1 rounded-lg text-xs font-extrabold uppercase bg-sky-100 text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">Activity 10 of 10</span>
+        <span id="status-10" class="text-xs font-bold text-slate-500 dark:text-slate-400">Not Checked Yet</span>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">🎵 Fluency and Pronunciation</h2>
+      <p class="text-slate-600 dark:text-slate-300 mb-5">
+        Watch and listen to <strong>Video 2</strong>. Every 15th word has been removed from the lyrics below. Type the missing words in the blue boxes as you sing along!
+      </p>
+
+      <!-- Video2 -->
+      <div class="w-full mb-6 bg-black rounded-2xl overflow-hidden shadow-md">
+        <video id="video2" controls class="w-full h-auto max-h-[540px] object-contain block">
+          <source src="Video2.mp4" type="video/mp4" />
+          <source src="Video2.webm" type="video/webm" />
+          Your browser does not support the video tag.
+        </video>
+      </div>
+
+      <!-- Cloze Lyrics Container -->
+      <div id="lyrics-cloze-box" class="p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700 text-base sm:text-lg leading-loose space-y-2"></div>
+
+      <div id="act10-summary" class="mt-5 p-4 rounded-xl hidden font-semibold text-sm"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-8 pt-5 border-t border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="goToSection(9)"
+          class="px-5 py-2.5 rounded-xl font-bold text-slate-700 dark:text-slate-200 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+          ⬅️ Previous
+        </button>
+        <button type="button" id="check-btn-10" onclick="checkActivity10()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">
+          ✅ Check Answers
+        </button>
+        <button type="button" onclick="submitWorksheet()"
+          class="px-6 py-2.5 rounded-xl font-bold text-white bg-gradient-to-r from-blue-600 to-emerald-600 hover:from-blue-700 hover:to-emerald-700 shadow-md transition">
+          📊 Submit Worksheet
+        </button>
+      </div>
+    </section>
+
+    <!-- RESULTS & CHARTS DASHBOARD (Shown when Submit is clicked, prints from top of page) -->
+    <section id="results-section" class="hidden bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b-2 border-blue-600/30">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300 mb-2">
+            Official Performance Report
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+            Mr. Rocha’s English Class: House Vocabulary
+          </h2>
+          <p id="report-student-meta" class="text-sm font-semibold text-slate-600 dark:text-slate-300 mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-3 no-print">
+          <button type="button" onclick="returnToWorksheet()"
+            class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-white transition">
+            ⬅️ Back to Activities
+          </button>
+          <button type="button" onclick="printResults()"
+            class="px-5 py-2.5 rounded-xl font-bold text-sm text-white bg-blue-600 hover:bg-blue-700 shadow-md transition flex items-center gap-2">
+            <span>🖨️</span>
+            <span>Print Results</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Overall Score Banner -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <div class="print-card p-6 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-lg flex flex-col justify-center items-center text-center">
+          <p class="text-xs font-extrabold uppercase tracking-wider opacity-90">Overall Score</p>
+          <p id="overall-score-display" class="text-5xl font-black my-2">0%</p>
+          <p id="overall-points-display" class="text-sm font-semibold opacity-95">0 / 0 Points</p>
+        </div>
+
+        <div class="print-card md:col-span-2 p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 flex flex-col justify-center">
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-2">Teacher Feedback</h3>
+          <p id="overall-feedback-text" class="text-base text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Colorful Charts & Bar Graphs -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="print-card lg:col-span-2 p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-3">📊 Activity Scores Bar Graph (%)</h3>
+          <div class="h-72 w-full">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+
+        <div class="print-card p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-3">🍩 Mastery Breakdown</h3>
+          <div class="h-72 w-full flex items-center justify-center">
+            <canvas id="doughnutChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity-by-Activity Breakdown Table & Visual Bars -->
+      <div class="print-card mb-8">
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mb-4">📋 Detailed Activity Breakdown</h3>
+        <div id="activity-breakdown-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- 8 Specific Recommendations Based on User Answers & Results -->
+      <div class="print-card p-6 rounded-2xl bg-blue-50/70 dark:bg-slate-900/80 border-2 border-blue-500/40">
+        <h3 class="text-lg font-extrabold text-blue-800 dark:text-sky-400 mb-3">
+          🎯 8 Personalized Study Recommendations
+        </h3>
+        <ol id="recommendations-list" class="list-decimal list-inside space-y-2.5 text-sm sm:text-base text-slate-800 dark:text-slate-100 font-medium"></ol>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==========================================
+    // GLOBAL STATE & ACTIVITY SCORING TRACKER
+    // ==========================================
+    const state = {
+      currentSection: 0,
+      checked: {
+        1: false, 2: false, 3: false, 4: false, 5: false,
+        6: false, 7: false, 8: false, 9: false, 10: false
+      },
+      scores: {
+        1: { earned: 0, total: 3, label: "1. Video Discussion" },
+        2: { earned: 0, total: 3, label: "2. Comic Story" },
+        3: { earned: 0, total: 8, label: "3. House Conversation" },
+        4: { earned: 0, total: 12, label: "4. House Vocabulary" },
+        5: { earned: 0, total: 8, label: "5. Dictation" },
+        6: { earned: 0, total: 24, label: "6. Brain Break Puzzle" },
+        7: { earned: 0, total: 6, label: "7. Reading Comp." },
+        8: { earned: 0, total: 10, label: "8. Syntax" },
+        9: { earned: 0, total: 12, label: "9. Morphology" },
+        10: { earned: 0, total: 10, label: "10. Fluency & Pron." }
+      }
+    };
+
+    let barChartInstance = null;
+    let doughnutChartInstance = null;
+
+    // ==========================================
+    // INITIALIZATION
+    // ==========================================
+    document.addEventListener("DOMContentLoaded", () => {
+      populateCalendarDays();
+      initConversation();
+      initVocabulary();
+      initDictation();
+      initPuzzle(false);
+      initReading();
+      initSyntax();
+      initMorphology();
+      initFluencyCloze();
+      updateProgressBar();
+    });
+
+    function populateCalendarDays() {
+      const daySel = document.getElementById("cal-day");
+      for (let d = 1; d <= 31; d++) {
+        const opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        daySel.appendChild(opt);
+      }
+      // Pre-select current date cleanly while keeping dropdown interactive
+      const now = new Date();
+      const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+      document.getElementById("cal-month").value = months[now.getMonth()];
+      daySel.value = now.getDate();
+      document.getElementById("cal-year").value = now.getFullYear();
+    }
+
+    function handleImgFallback(img, name) {
+      if (img.dataset.triedPng) return;
+      img.dataset.triedPng = "true";
+      img.src = name + ".png";
+    }
+
+    // ==========================================
+    // DARK & LIGHT MODE TOGGLE
+    // ==========================================
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      html.classList.toggle("light", !isDark);
+      document.getElementById("theme-icon").textContent = isDark ? "☀️" : "🌙";
+      document.getElementById("theme-label").textContent = isDark ? "Light Mode" : "Dark Mode";
+      if (!document.getElementById("results-section").classList.contains("hidden")) {
+        renderCharts();
+      }
+    }
+
+    // ==========================================
+    // SECTION NAVIGATION (Always scrolls to top)
+    // ==========================================
+    function goToSection(index) {
+      document.getElementById("results-section").classList.add("hidden");
+      document.getElementById("student-info-bar").classList.remove("hidden");
+      document.querySelectorAll(".activity-section").forEach(sec => sec.classList.remove("active"));
+      const target = document.getElementById(`section-${index}`);
+      if (target) target.classList.add("active");
+      state.currentSection = index;
+
+      // Update top navigation pills
+      document.querySelectorAll(".nav-pill").forEach((pill, i) => {
+        if (i === index) {
+          pill.className = "nav-pill px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white transition shadow";
+        } else if (i > 0 && state.checked[i]) {
+          pill.className = "nav-pill px-3 py-1 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-400 transition";
+        } else {
+          pill.className = "nav-pill px-3 py-1 rounded-lg text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-blue-100 dark:hover:bg-slate-700 transition";
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateProgressBar() {
+      const checkedCount = Object.values(state.checked).filter(Boolean).length;
+      const pct = Math.round((checkedCount / 10) * 100);
+      document.getElementById("progress-label").textContent = `Worksheet Progress: ${checkedCount} of 10 Activities Checked`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+      document.getElementById("progress-bar").style.width = `${pct}%`;
+    }
+
+    function markActivityChecked(actNum, earned, total) {
+      state.checked[actNum] = true;
+      state.scores[actNum].earned = earned;
+      state.scores[actNum].total = total;
+
+      const statusEl = document.getElementById(`status-${actNum}`);
+      if (statusEl) {
+        statusEl.textContent = `Checked: ${earned}/${total} (${Math.round((earned / total) * 100)}%)`;
+        statusEl.className = "text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300";
+      }
+
+      const btn = document.getElementById(`check-btn-${actNum}`);
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "🔒 Checked & Locked";
+        btn.className = "px-6 py-2.5 rounded-xl font-bold text-slate-500 bg-slate-200 dark:bg-slate-700 dark:text-slate-400 cursor-not-allowed";
+      }
+
+      const pill = document.getElementById(`pill-${actNum}`);
+      if (pill && state.currentSection !== actNum) {
+        pill.className = "nav-pill px-3 py-1 rounded-lg text-xs font-bold bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-400 transition";
+      }
+
+      updateProgressBar();
+    }
+
+    // ==========================================
+    // HELPER: EVALUATE FREE-WRITING SENTENCE
+    // ==========================================
+    function evaluateSentence(rawText) {
+      const text = rawText.trim();
+      if (!text) return { valid: false, msg: "❌ Empty — please write a complete sentence." };
+      const words = text.split(/\s+/).filter(Boolean);
+      const startsCapital = /^[A-Z]/.test(text);
+      const endsPunct = /[.!?]$/.test(text);
+      if (words.length >= 3 && startsCapital && endsPunct) {
+        return { valid: true, msg: "✅ Great complete sentence! (Starts with a capital letter, has 3+ words, and ends with punctuation.)" };
+      }
+      let tips = [];
+      if (words.length < 3) tips.push("write at least 3 words");
+      if (!startsCapital) tips.push("start with a capital letter");
+      if (!endsPunct) tips.push("end with a period (.)");
+      return { valid: false, msg: `⚠️ Needs improvement: remember to ${tips.join(", ")}.` };
+    }
+
+    // ==========================================
+    // ACTIVITY 1: VIDEO DISCUSSION
+    // ==========================================
+    function checkActivity1() {
+      if (state.checked[1]) return;
+      let earned = 0;
+      for (let i = 1; i <= 3; i++) {
+        const input = document.getElementById(`act1-s${i}`);
+        const fb = document.getElementById(`act1-fb${i}`);
+        const res = evaluateSentence(input.value);
+        input.disabled = true;
+        input.classList.add("locked-field");
+        fb.classList.remove("hidden");
+        if (res.valid) {
+          earned++;
+          input.style.borderColor = "#10b981";
+          fb.className = "text-sm font-semibold mt-1 text-emerald-600 dark:text-emerald-400";
+        } else {
+          input.style.borderColor = "#ef4444";
+          fb.className = "text-sm font-semibold mt-1 text-rose-600 dark:text-rose-400";
+        }
+        fb.textContent = res.msg;
+      }
+      const sum = document.getElementById("act1-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-blue-50 dark:bg-slate-900 border border-blue-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 1 Score: ${earned} out of 3 sentences complete. Answers are now locked.`;
+      markActivityChecked(1, earned, 3);
+    }
+
+    // ==========================================
+    // ACTIVITY 2: COMIC
+    // ==========================================
+    function checkActivity2() {
+      if (state.checked[2]) return;
+      let earned = 0;
+      for (let i = 1; i <= 3; i++) {
+        const input = document.getElementById(`act2-s${i}`);
+        const fb = document.getElementById(`act2-fb${i}`);
+        const res = evaluateSentence(input.value);
+        input.disabled = true;
+        input.classList.add("locked-field");
+        fb.classList.remove("hidden");
+        if (res.valid) {
+          earned++;
+          input.style.borderColor = "#10b981";
+          fb.className = "text-sm font-semibold mt-1 text-emerald-600 dark:text-emerald-400";
+        } else {
+          input.style.borderColor = "#ef4444";
+          fb.className = "text-sm font-semibold mt-1 text-rose-600 dark:text-rose-400";
+        }
+        fb.textContent = res.msg;
+      }
+      const sum = document.getElementById("act2-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-indigo-50 dark:bg-slate-900 border border-indigo-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 2 Score: ${earned} out of 3 sentences complete. Answers are now locked.`;
+      markActivityChecked(2, earned, 3);
+    }
+
+    // ==========================================
+    // ACTIVITY 3: CONVERSATION (16 lines A2: 8 Person A + 8 Person B dropdowns)
+    // ==========================================
+    const dialoguePairs = [
+      {
+        id: "b1",
+        personA: "Welcome to my new house! Would you like to come inside and take a tour?",
+        personB: "Yes, thank you! Your front garden and blue door look lovely."
+      },
+      {
+        id: "b2",
+        personA: "This is the living room. We bought a large gray sofa and a wooden coffee table.",
+        personB: "That sofa looks super comfortable for watching movies on weekends."
+      },
+      {
+        id: "b3",
+        personA: "Right next to the living room is our dining room with six chairs.",
+        personB: "What a bright dining table! Do you eat family dinner here every evening?"
+      },
+      {
+        id: "b4",
+        personA: "Yes, we do. Now let me show you the kitchen—we have a new stove and a big refrigerator.",
+        personB: "I love the modern refrigerator! Cooking meals here must be very easy."
+      },
+      {
+        id: "b5",
+        personA: "Let's walk upstairs now. On the left is the bathroom with a shower and a wide mirror.",
+        personB: "The white tiles in the bathroom make it look so clean and fresh."
+      },
+      {
+        id: "b6",
+        personA: "Across the hallway is my bedroom. I keep my bed by the window and my desk in the corner.",
+        personB: "Having your desk near the window gives you great natural light for studying."
+      },
+      {
+        id: "b7",
+        personA: "Behind the house, we also have a small backyard with chairs and flower pots.",
+        personB: "A backyard is wonderful for drinking morning coffee outside in the sun."
+      },
+      {
+        id: "b8",
+        personA: "That is the whole tour! What is your favorite room in my house?",
+        personB: "Definitely the cozy living room, though the whole house feels like home!"
+      }
+    ];
+
+    let shuffledPersonB = [];
+
+    function initConversation() {
+      const container = document.getElementById("conversation-container");
+      shuffledPersonB = [...dialoguePairs].sort(() => Math.random() - 0.5);
+
+      dialoguePairs.forEach((pair, idx) => {
+        const turnCard = document.createElement("div");
+        turnCard.className = "p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 space-y-3";
+
+        // Person A Line (Shown)
+        const lineA = document.createElement("div");
+        lineA.className = "flex items-start gap-3";
+        lineA.innerHTML = `
+          <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-purple-600 text-white shrink-0 mt-0.5">Person A</span>
+          <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">${pair.personA}</p>
+        `;
+
+        // Person B Line (Unnumbered dropdown)
+        const lineB = document.createElement("div");
+        lineB.className = "flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 pl-0 sm:pl-6";
+
+        const badgeB = document.createElement("span");
+        badgeB.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold bg-blue-600 text-white shrink-0 w-fit";
+        badgeB.textContent = "Person B";
+
+        const select = document.createElement("select");
+        select.id = `conv-select-${idx}`;
+        select.dataset.correctId = pair.id;
+        select.className = "conv-dropdown shiny-blue-box w-full px-3.5 py-2.5 rounded-xl text-sm font-medium";
+        select.addEventListener("change", updateConversationDropdownOptions);
+
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "";
+        defaultOpt.textContent = "-- Select Person B's response --";
+        select.appendChild(defaultOpt);
+
+        // Unnumbered options
+        shuffledPersonB.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.id;
+          opt.dataset.rawText = item.personB;
+          opt.textContent = item.personB;
+          select.appendChild(opt);
+        });
+
+        const fb = document.createElement("p");
+        fb.id = `conv-fb-${idx}`;
+        fb.className = "text-xs font-bold hidden pl-0 sm:pl-6";
+
+        lineB.appendChild(badgeB);
+        lineB.appendChild(select);
+        turnCard.appendChild(lineA);
+        turnCard.appendChild(lineB);
+        turnCard.appendChild(fb);
+        container.appendChild(turnCard);
+      });
+    }
+
+    function toStrikethrough(text) {
+      return text.split("").map(ch => ch + "\u0336").join("");
+    }
+
+    function updateConversationDropdownOptions() {
+      const dropdowns = Array.from(document.querySelectorAll(".conv-dropdown"));
+      const selectedValues = dropdowns.map(d => d.value).filter(v => v !== "");
+
+      dropdowns.forEach(dd => {
+        const myVal = dd.value;
+        Array.from(dd.options).forEach(opt => {
+          if (!opt.value) return;
+          const raw = opt.dataset.rawText;
+          if (opt.value !== myVal && selectedValues.includes(opt.value)) {
+            opt.textContent = toStrikethrough(raw);
+            opt.style.color = "#94a3b8";
+          } else {
+            opt.textContent = raw;
+            opt.style.color = "";
+          }
+        });
+      });
+    }
+
+    function checkActivity3() {
+      if (state.checked[3]) return;
+      let earned = 0;
+      dialoguePairs.forEach((pair, idx) => {
+        const sel = document.getElementById(`conv-select-${idx}`);
+        const fb = document.getElementById(`conv-fb-${idx}`);
+        sel.disabled = true;
+        sel.classList.add("locked-field");
+        fb.classList.remove("hidden");
+
+        if (sel.value === pair.id) {
+          earned++;
+          sel.style.borderColor = "#10b981";
+          fb.className = "text-xs font-bold pl-0 sm:pl-6 text-emerald-600 dark:text-emerald-400";
+          fb.textContent = "✅ Correct response!";
+        } else {
+          sel.style.borderColor = "#ef4444";
+          fb.className = "text-xs font-bold pl-0 sm:pl-6 text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ Incorrect. Correct answer: "${pair.personB}"`;
+        }
+      });
+
+      const sum = document.getElementById("act3-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-purple-50 dark:bg-slate-900 border border-purple-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 3 Score: ${earned} out of ${dialoguePairs.length} lines matched correctly. Answers are now locked.`;
+      markActivityChecked(3, earned, dialoguePairs.length);
+    }
+
+    // ==========================================
+    // ACTIVITY 4: VOCABULARY (Listen and Repeat)
+    // ==========================================
+    const houseVocabItems = [
+      { word: "Living room", icon: "🛋️" },
+      { word: "Kitchen", icon: "🍳" },
+      { word: "Bedroom", icon: "🛏️" },
+      { word: "Bathroom", icon: "🚿" },
+      { word: "Dining room", icon: "🍽️" },
+      { word: "Refrigerator", icon: "🧊" },
+      { word: "Sofa", icon: "🛋️" },
+      { word: "Stove", icon: "🔥" },
+      { word: "Sink", icon: "🚰" },
+      { word: "Pillow", icon: "🛌" },
+      { word: "Television", icon: "📺" },
+      { word: "Lamp", icon: "💡" }
+    ];
+
+    function speakText(text) {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = 0.92;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    function initVocabulary() {
+      const grid = document.getElementById("vocab-grid");
+      houseVocabItems.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border-2 border-blue-500/40 flex flex-col items-center text-center justify-between gap-2 shadow-sm";
+        card.innerHTML = `
+          <div class="text-2xl">${item.icon}</div>
+          <div class="font-extrabold text-sm text-slate-800 dark:text-slate-100">${item.word}</div>
+          <button type="button" onclick="practiceVocab(${idx}, '${item.word}')"
+            class="w-full px-3 py-1.5 rounded-lg text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white transition flex items-center justify-center gap-1">
+            <span>🔊</span> Listen & Repeat
+          </button>
+          <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" id="vocab-chk-${idx}" class="vocab-checkbox w-4 h-4 accent-emerald-600" />
+            <span>Repeated</span>
+          </label>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function practiceVocab(idx, word) {
+      speakText(word);
+      const chk = document.getElementById(`vocab-chk-${idx}`);
+      if (chk && !chk.disabled) {
+        chk.checked = true;
+      }
+    }
+
+    function checkActivity4() {
+      if (state.checked[4]) return;
+      let earned = 0;
+      houseVocabItems.forEach((item, idx) => {
+        const chk = document.getElementById(`vocab-chk-${idx}`);
+        chk.disabled = true;
+        if (chk.checked) {
+          earned++;
+          chk.parentElement.classList.add("text-emerald-600", "dark:text-emerald-400");
+        } else {
+          chk.parentElement.classList.add("text-rose-600", "dark:text-rose-400");
+        }
+      });
+
+      const sum = document.getElementById("act4-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-pink-50 dark:bg-slate-900 border border-pink-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 4 Score: ${earned} out of ${houseVocabItems.length} vocabulary words listened and repeated. Activity is now locked.`;
+      markActivityChecked(4, earned, houseVocabItems.length);
+    }
+
+    // ==========================================
+    // ACTIVITY 5: DICTATION (Audio1 - Audio8 + Exact Answer Key)
+    // ==========================================
+    const dictationAnswerKey = [
+      "The refrigerator keeps food cold.",
+      "The sofa in the living room is comfortable.",
+      "The stove is used for cooking meals.",
+      "The bathroom has a sink, a toilet, and a shower.",
+      "A bed and a pillow are found in most bedrooms.",
+      "The television is in the living room.",
+      "People eat in the dining room.",
+      "A lamp gives light when a room is dark."
+    ];
+
+    function initDictation() {
+      const list = document.getElementById("dictation-list");
+      dictationAnswerKey.forEach((sentence, idx) => {
+        const num = idx + 1;
+        const row = document.createElement("div");
+        row.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 space-y-2.5";
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-rose-700 dark:text-rose-300">🎧 Audio ${num}</span>
+            <audio controls class="h-9 max-w-full">
+              <source src="Audio${num}.mp3" type="audio/mpeg" />
+              <source src="Audio${num}.wav" type="audio/wav" />
+              Your browser does not support the audio element.
+            </audio>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base">${num}.</span>
+            <input type="text" id="dict-input-${num}" placeholder="Type what you hear in Audio ${num}..."
+              class="shiny-blue-box w-full px-4 py-2.5 rounded-xl text-base" />
+          </div>
+          <p id="dict-fb-${num}" class="text-xs font-bold hidden pl-6"></p>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function normalizeDictation(str) {
+      return str.trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function checkActivity5() {
+      if (state.checked[5]) return;
+      let earned = 0;
+      dictationAnswerKey.forEach((correctSentence, idx) => {
+        const num = idx + 1;
+        const input = document.getElementById(`dict-input-${num}`);
+        const fb = document.getElementById(`dict-fb-${num}`);
+        input.disabled = true;
+        input.classList.add("locked-field");
+        fb.classList.remove("hidden");
+
+        const userClean = normalizeDictation(input.value);
+        const keyClean = normalizeDictation(correctSentence);
+        const keyNoPunct = keyClean.replace(/[.,!?]/g, "");
+        const userNoPunct = userClean.replace(/[.,!?]/g, "");
+
+        if (userClean === keyClean || (userNoPunct === keyNoPunct && userNoPunct.length > 0)) {
+          earned++;
+          input.style.borderColor = "#10b981";
+          fb.className = "text-xs font-bold pl-6 text-emerald-600 dark:text-emerald-400";
+          fb.textContent = `✅ Correct! "${correctSentence}"`;
+        } else {
+          input.style.borderColor = "#ef4444";
+          fb.className = "text-xs font-bold pl-6 text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ Incorrect. Answer Key: "${correctSentence}"`;
+        }
+      });
+
+      const sum = document.getElementById("act5-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-rose-50 dark:bg-slate-900 border border-rose-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 5 Score: ${earned} out of 8 dictation sentences correct. Answers are now locked.`;
+      markActivityChecked(5, earned, 8);
+    }
+
+    // ==========================================
+    // ACTIVITY 6: BRAIN BREAK (24-Square Puzzle with Image5, Timer, Do Again)
+    // ==========================================
+    const PUZZLE_COLS = 6;
+    const PUZZLE_ROWS = 4;
+    const PUZZLE_TOTAL = 24;
+    let puzzleOrder = [];
+    let puzzleSeconds = 0;
+    let puzzleTimerInterval = null;
+    let selectedTileIndex = null;
+    let puzzleImageSrc = "Image5.jpg";
+
+    function startPuzzleTimer() {
+      clearInterval(puzzleTimerInterval);
+      puzzleSeconds = 0;
+      updateTimerDisplay();
+      puzzleTimerInterval = setInterval(() => {
+        if (state.checked[6]) {
+          clearInterval(puzzleTimerInterval);
+          return;
+        }
+        puzzleSeconds++;
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(puzzleSeconds / 60)).padStart(2, "0");
+      const secs = String(puzzleSeconds % 60).padStart(2, "0");
+      document.getElementById("puzzle-timer").textContent = `${mins}:${secs}`;
+    }
+
+    function initPuzzle(resetTimer) {
+      if (state.checked[6]) return;
+      const targetImg = document.getElementById("target-image5");
+      if (targetImg && targetImg.src) {
+        puzzleImageSrc = targetImg.src;
+      }
+
+      puzzleOrder = Array.from({ length: PUZZLE_TOTAL }, (_, i) => i);
+      // Fisher-Yates shuffle ensuring it is not already solved
+      for (let i = puzzleOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [puzzleOrder[i], puzzleOrder[j]] = [puzzleOrder[j], puzzleOrder[i]];
+      }
+      if (puzzleOrder.every((val, idx) => val === idx)) {
+        [puzzleOrder[0], puzzleOrder[1]] = [puzzleOrder[1], puzzleOrder[0]];
+      }
+
+      selectedTileIndex = null;
+      renderPuzzleBoard();
+      if (resetTimer || !puzzleTimerInterval) {
+        startPuzzleTimer();
+      }
+    }
+
+    function renderPuzzleBoard() {
+      const board = document.getElementById("puzzle-board");
+      board.innerHTML = "";
+      let correctCount = 0;
+
+      puzzleOrder.forEach((pieceId, boardPos) => {
+        if (pieceId === boardPos) correctCount++;
+
+        const tile = document.createElement("div");
+        tile.className = "puzzle-tile";
+        if (selectedTileIndex === boardPos) {
+          tile.classList.add("selected-tile");
+        }
+
+        const origCol = pieceId % PUZZLE_COLS;
+        const origRow = Math.floor(pieceId / PUZZLE_COLS);
+
+        tile.style.backgroundImage = `url('${puzzleImageSrc}')`;
+        tile.style.backgroundSize = `${PUZZLE_COLS * 100}% ${PUZZLE_ROWS * 100}%`;
+        const posX = (origCol / (PUZZLE_COLS - 1)) * 100;
+        const posY = (origRow / (PUZZLE_ROWS - 1)) * 100;
+        tile.style.backgroundPosition = `${posX}% ${posY}%`;
+
+        if (!state.checked[6]) {
+          tile.draggable = true;
+          tile.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", boardPos.toString());
+          });
+          tile.addEventListener("dragover", (e) => {
+            e.preventDefault();
+          });
+          tile.addEventListener("drop", (e) => {
+            e.preventDefault();
+            const fromPos = parseInt(e.dataTransfer.getData("text/plain"), 10);
+            if (!isNaN(fromPos) && fromPos !== boardPos) {
+              swapPuzzleTiles(fromPos, boardPos);
+            }
+          });
+          // Tap-to-swap support for touchscreens/tablets/cellphones
+          tile.addEventListener("click", () => {
+            if (selectedTileIndex === null) {
+              selectedTileIndex = boardPos;
+              renderPuzzleBoard();
+            } else if (selectedTileIndex === boardPos) {
+              selectedTileIndex = null;
+              renderPuzzleBoard();
+            } else {
+              const first = selectedTileIndex;
+              selectedTileIndex = null;
+              swapPuzzleTiles(first, boardPos);
+            }
+          });
+        } else {
+          tile.style.cursor = "not-allowed";
+          if (pieceId === boardPos) {
+            tile.style.outline = "2px solid #10b981";
+          } else {
+            tile.style.outline = "2px solid #ef4444";
+          }
+        }
+
+        board.appendChild(tile);
+      });
+
+      document.getElementById("puzzle-correct-count").textContent = correctCount;
+      if (correctCount === PUZZLE_TOTAL && !state.checked[6]) {
+        clearInterval(puzzleTimerInterval);
+      }
+    }
+
+    function swapPuzzleTiles(posA, posB) {
+      if (state.checked[6]) return;
+      [puzzleOrder[posA], puzzleOrder[posB]] = [puzzleOrder[posB], puzzleOrder[posA]];
+      renderPuzzleBoard();
+    }
+
+    function checkActivity6() {
+      if (state.checked[6]) return;
+      clearInterval(puzzleTimerInterval);
+      document.getElementById("puzzle-reset-btn").disabled = true;
+      document.getElementById("puzzle-reset-btn").classList.add("opacity-50", "cursor-not-allowed");
+
+      let correctCount = 0;
+      puzzleOrder.forEach((pieceId, idx) => {
+        if (pieceId === idx) correctCount++;
+      });
+
+      markActivityChecked(6, correctCount, PUZZLE_TOTAL);
+      renderPuzzleBoard();
+
+      const sum = document.getElementById("act6-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-amber-50 dark:bg-slate-900 border border-amber-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 6 Score: ${correctCount} out of 24 squares in the right place (Time: ${document.getElementById("puzzle-timer").textContent}). Puzzle is now locked.`;
+    }
+
+    // ==========================================
+    // ACTIVITY 7: READING COMPREHENSION
+    // ==========================================
+    const readingQuestionsData = [
+      {
+        q: "1. Where is the refrigerator?",
+        options: { A: "In the bedroom", B: "In the kitchen", C: "In the bathroom" },
+        answer: "B"
+      },
+      {
+        q: "2. What does the family do in the living room?",
+        options: { A: "Sleep", B: "Cook food", C: "Watch movies and relax" },
+        answer: "C"
+      },
+      {
+        q: "3. What is in the bedroom?",
+        options: { A: "A bed, a desk, and a chair", B: "A stove and a sink", C: "A toilet and a shower" },
+        answer: "A"
+      },
+      {
+        q: "4. Where does the writer brush his teeth?",
+        options: { A: "In the living room", B: "In the bedroom", C: "In the bathroom" },
+        answer: "C"
+      },
+      {
+        q: "5. What does the family do at the dining table?",
+        options: { A: "Eat meals together", B: "Watch television", C: "Take a shower" },
+        answer: "A"
+      },
+      {
+        q: "6. Why does the writer like the house?",
+        options: { A: "It is comfortable and clean", B: "It is very large", C: "It has a swimming pool" },
+        answer: "A"
+      }
+    ];
+
+    function initReading() {
+      const container = document.getElementById("reading-questions");
+      readingQuestionsData.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700";
+
+        let optsHtml = "";
+        ["A", "B", "C"].forEach(letter => {
+          optsHtml += `
+            <label id="read-opt-${idx}-${letter}" class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer hover:border-blue-500 transition">
+              <input type="radio" name="read-q-${idx}" value="${letter}" class="w-4 h-4 accent-blue-600" />
+              <span class="font-bold text-blue-600 dark:text-sky-400">${letter}.</span>
+              <span class="text-sm sm:text-base font-medium">${item.options[letter]}</span>
+            </label>
+          `;
+        });
+
+        card.innerHTML = `
+          <p class="font-extrabold text-base text-slate-900 dark:text-white mb-3">${item.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">${optsHtml}</div>
+          <p id="read-fb-${idx}" class="text-xs font-bold mt-2 hidden"></p>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function checkActivity7() {
+      if (state.checked[7]) return;
+      let earned = 0;
+
+      readingQuestionsData.forEach((item, idx) => {
+        const radios = document.querySelectorAll(`input[name="read-q-${idx}"]`);
+        let chosen = "";
+        radios.forEach(r => {
+          if (r.checked) chosen = r.value;
+          r.disabled = true;
+        });
+
+        const fb = document.getElementById(`read-fb-${idx}`);
+        fb.classList.remove("hidden");
+
+        if (chosen === item.answer) {
+          earned++;
+          const lbl = document.getElementById(`read-opt-${idx}-${chosen}`);
+          if (lbl) lbl.classList.add("!border-emerald-500", "bg-emerald-50", "dark:bg-emerald-950/50");
+          fb.className = "text-xs font-bold mt-2 text-emerald-600 dark:text-emerald-400";
+          fb.textContent = `✅ Correct! (${item.answer}. ${item.options[item.answer]})`;
+        } else {
+          if (chosen) {
+            const wrongLbl = document.getElementById(`read-opt-${idx}-${chosen}`);
+            if (wrongLbl) wrongLbl.classList.add("!border-rose-500", "bg-rose-50", "dark:bg-rose-950/50");
+          }
+          const rightLbl = document.getElementById(`read-opt-${idx}-${item.answer}`);
+          if (rightLbl) rightLbl.classList.add("!border-emerald-500", "bg-emerald-50", "dark:bg-emerald-950/50");
+          fb.className = "text-xs font-bold mt-2 text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ Incorrect. Correct answer: ${item.answer}. ${item.options[item.answer]}`;
+        }
+      });
+
+      const sum = document.getElementById("act7-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-emerald-50 dark:bg-slate-900 border border-emerald-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 7 Score: ${earned} out of 6 reading comprehension questions correct. Answers are now locked.`;
+      markActivityChecked(7, earned, 6);
+    }
+
+    // ==========================================
+    // ACTIVITY 8: SYNTAX (10 CEFR A1 House Sentences, Drag & Drop + Audio)
+    // ==========================================
+    const syntaxSentences = [
+      "The sofa is in the living room.",
+      "There is a big bed in my bedroom.",
+      "We cook dinner on the kitchen stove.",
+      "The refrigerator keeps our milk cold.",
+      "There is a shower in the bathroom.",
+      "My family eats at the dining table.",
+      "A bright lamp is on the desk.",
+      "The television is on the wall.",
+      "I wash my hands in the sink.",
+      "Our house has two clean bedrooms."
+    ];
+
+    function initSyntax() {
+      const container = document.getElementById("syntax-container");
+
+      syntaxSentences.forEach((sentence, sIdx) => {
+        const words = sentence.split(" ");
+        let shuffled = [...words];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        if (shuffled.join(" ") === sentence) {
+          [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+        }
+
+        const card = document.createElement("div");
+        card.className = "p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 space-y-3";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-extrabold text-sm text-teal-700 dark:text-teal-300">Sentence ${sIdx + 1}</span>
+            <button type="button" onclick="speakText('${sentence.replace(/'/g, "\\'")}')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm transition flex items-center gap-1.5">
+              <span>🔊</span> Listen to Sentence ${sIdx + 1}
+            </button>
+          </div>
+
+          <!-- Target Drop Zone (Shiny Blue Border) -->
+          <div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Drop or click words here in order:</p>
+            <div id="syntax-target-${sIdx}" data-sidx="${sIdx}"
+              class="drop-zone shiny-blue-box p-2.5 rounded-xl flex flex-wrap gap-2 items-center"></div>
+          </div>
+
+          <!-- Shuffled Word Bank -->
+          <div>
+            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Shuffled Words:</p>
+            <div id="syntax-bank-${sIdx}" data-sidx="${sIdx}"
+              class="drop-zone p-2.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 flex flex-wrap gap-2 items-center min-h-[48px]"></div>
+          </div>
+
+          <p id="syntax-fb-${sIdx}" class="text-xs font-bold hidden"></p>
+        `;
+
+        container.appendChild(card);
+
+        const targetZone = document.getElementById(`syntax-target-${sIdx}`);
+        const bankZone = document.getElementById(`syntax-bank-${sIdx}`);
+
+        [targetZone, bankZone].forEach(zone => {
+          zone.addEventListener("dragover", (e) => {
+            if (state.checked[8]) return;
+            e.preventDefault();
+            zone.classList.add("drag-over");
+          });
+          zone.addEventListener("dragleave", () => {
+            zone.classList.remove("drag-over");
+          });
+          zone.addEventListener("drop", (e) => {
+            if (state.checked[8]) return;
+            e.preventDefault();
+            zone.classList.remove("drag-over");
+            const chipId = e.dataTransfer.getData("text/plain");
+            const chip = document.getElementById(chipId);
+            if (chip && chip.dataset.sidx === String(sIdx)) {
+              zone.appendChild(chip);
+            }
+          });
+        });
+
+        shuffled.forEach((word, wIdx) => {
+          const chip = document.createElement("span");
+          chip.id = `chip-${sIdx}-${wIdx}`;
+          chip.dataset.sidx = String(sIdx);
+          chip.draggable = true;
+          chip.textContent = word;
+          chip.className = "word-chip px-3 py-1.5 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-slate-900 dark:text-white border border-blue-400 dark:border-sky-400 shadow-sm";
+
+          chip.addEventListener("dragstart", (e) => {
+            if (state.checked[8]) return;
+            e.dataTransfer.setData("text/plain", chip.id);
+          });
+
+          // Click/tap convenience so mobile & desktop users can also tap words back and forth
+          chip.addEventListener("click", () => {
+            if (state.checked[8]) return;
+            if (chip.parentElement === bankZone) {
+              targetZone.appendChild(chip);
+            } else {
+              bankZone.appendChild(chip);
+            }
+          });
+
+          bankZone.appendChild(chip);
+        });
+      });
+    }
+
+    function checkActivity8() {
+      if (state.checked[8]) return;
+      let earned = 0;
+
+      syntaxSentences.forEach((correctSentence, sIdx) => {
+        const targetZone = document.getElementById(`syntax-target-${sIdx}`);
+        const bankZone = document.getElementById(`syntax-bank-${sIdx}`);
+        const fb = document.getElementById(`syntax-fb-${sIdx}`);
+        fb.classList.remove("hidden");
+
+        // Lock all chips in this sentence
+        [targetZone, bankZone].forEach(z => {
+          Array.from(z.children).forEach(chip => {
+            chip.draggable = false;
+            chip.style.cursor = "not-allowed";
+          });
+        });
+
+        const builtSentence = Array.from(targetZone.children).map(c => c.textContent).join(" ");
+        if (builtSentence === correctSentence) {
+          earned++;
+          targetZone.style.borderColor = "#10b981";
+          fb.className = "text-xs font-bold text-emerald-600 dark:text-emerald-400";
+          fb.textContent = `✅ Correct! "${correctSentence}"`;
+        } else {
+          targetZone.style.borderColor = "#ef4444";
+          fb.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ Incorrect. Correct order: "${correctSentence}"`;
+        }
+      });
+
+      const sum = document.getElementById("act8-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-teal-50 dark:bg-slate-900 border border-teal-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 8 Score: ${earned} out of 10 sentences built correctly. Answers are now locked.`;
+      markActivityChecked(8, earned, 10);
+    }
+
+    // ==========================================
+    // ACTIVITY 9: MORPHOLOGY (Grade 4: 12 House Sentences)
+    // ==========================================
+    const morphologyItems = [
+      {
+        prompt: "1. Use your key to __________ (lock + prefix) the front door of the house.",
+        options: ["unlock", "relock", "prelock"],
+        answer: "unlock"
+      },
+      {
+        prompt: "2. The paint on the porch is peeling, so Dad will __________ (paint + prefix) it this weekend.",
+        options: ["unpaint", "repaint", "paintless"],
+        answer: "repaint"
+      },
+      {
+        prompt: "3. Before you bake cookies in the kitchen, __________ (heat + prefix) the oven to 350 degrees.",
+        options: ["unheat", "reheat", "preheat"],
+        answer: "preheat"
+      },
+      {
+        prompt: "4. She hung __________ (color + suffix) curtains in the living room window.",
+        options: ["colorful", "colorless", "colorer"],
+        answer: "colorful"
+      },
+      {
+        prompt: "5. After we mopped and dusted, the dining room looked completely __________ (spot + suffix).",
+        options: ["spotful", "spotless", "spotter"],
+        answer: "spotless"
+      },
+      {
+        prompt: "6. Every morning I put two slices of bread into the kitchen __________ (toast + suffix).",
+        options: ["toastful", "toastless", "toaster"],
+        answer: "toaster"
+      },
+      {
+        prompt: "7. My bedroom looks __________ (tidy + prefix) when clothes and toys are on the floor.",
+        options: ["untidy", "retidy", "pretidy"],
+        answer: "untidy"
+      },
+      {
+        prompt: "8. Let's __________ (arrange + prefix) the sofa and chairs to make more space in the living room.",
+        options: ["unarrange", "rearrange", "prearrange"],
+        answer: "rearrange"
+      },
+      {
+        prompt: "9. My brother is very __________ (help + suffix) when we clean the backyard together.",
+        options: ["helpful", "helpless", "helper"],
+        answer: "helpful"
+      },
+      {
+        prompt: "10. We bought a __________ (cord + suffix) vacuum cleaner to clean the stairs easily.",
+        options: ["cordful", "cordless", "corder"],
+        answer: "cordless"
+      },
+      {
+        prompt: "11. Put the dirty towels inside the clothes __________ (wash + suffix) in the laundry room.",
+        options: ["washful", "washless", "washer"],
+        answer: "washer"
+      },
+      {
+        prompt: "12. You should __________ (wash + prefix) new bedsheets before putting them on your bed.",
+        options: ["unwash", "prewash", "washless"],
+        answer: "prewash"
+      }
+    ];
+
+    function initMorphology() {
+      const container = document.getElementById("morphology-questions");
+      morphologyItems.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3";
+
+        const label = document.createElement("p");
+        label.className = "text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 flex-1";
+        label.textContent = item.prompt;
+
+        const rightCol = document.createElement("div");
+        rightCol.className = "flex flex-col sm:items-end gap-1 min-w-[190px]";
+
+        const select = document.createElement("select");
+        select.id = `morph-sel-${idx}`;
+        select.className = "shiny-blue-box w-full sm:w-48 px-3.5 py-2 rounded-xl text-sm font-bold";
+
+        const defOpt = document.createElement("option");
+        defOpt.value = "";
+        defOpt.textContent = "-- Choose word --";
+        select.appendChild(defOpt);
+
+        item.options.forEach(optWord => {
+          const o = document.createElement("option");
+          o.value = optWord;
+          o.textContent = optWord;
+          select.appendChild(o);
+        });
+
+        const fb = document.createElement("p");
+        fb.id = `morph-fb-${idx}`;
+        fb.className = "text-xs font-bold hidden";
+
+        rightCol.appendChild(select);
+        rightCol.appendChild(fb);
+        row.appendChild(label);
+        row.appendChild(rightCol);
+        container.appendChild(row);
+      });
+    }
+
+    function checkActivity9() {
+      if (state.checked[9]) return;
+      let earned = 0;
+
+      morphologyItems.forEach((item, idx) => {
+        const sel = document.getElementById(`morph-sel-${idx}`);
+        const fb = document.getElementById(`morph-fb-${idx}`);
+        sel.disabled = true;
+        sel.classList.add("locked-field");
+        fb.classList.remove("hidden");
+
+        if (sel.value === item.answer) {
+          earned++;
+          sel.style.borderColor = "#10b981";
+          fb.className = "text-xs font-bold text-emerald-600 dark:text-emerald-400";
+          fb.textContent = `✅ Correct! (${item.answer})`;
+        } else {
+          sel.style.borderColor = "#ef4444";
+          fb.className = "text-xs font-bold text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ Answer: ${item.answer}`;
+        }
+      });
+
+      const sum = document.getElementById("act9-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-cyan-50 dark:bg-slate-900 border border-cyan-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 9 Score: ${earned} out of 12 morphology sentences correct. Answers are now locked.`;
+      markActivityChecked(9, earned, 12);
+    }
+
+    // ==========================================
+    // ACTIVITY 10: FLUENCY & PRONUNCIATION (Video2 + Every 15th Word Omitted)
+    // ==========================================
+    const rawLyricsLines = [
+      "Hey, Jude, don't make it bad",
+      "Take a sad song and make it better",
+      "Remember to let her into your heart",
+      "Then you can start to make it better",
+      "Hey, Jude, don't be afraid",
+      "You were made to go out and get her",
+      "The minute you let her under your skin",
+      "Then you begin to make it better",
+      "And anytime you feel the pain, hey, Jude, refrain",
+      "Don't carry the world upon your shoulders",
+      "For well you know that it's a fool who plays it cool",
+      "By making his world a little colder",
+      "Na-na-na-na-na, na-na-na-na",
+      "Hey, Jude, don't let me down",
+      "You have found her, now go and get her",
+      "(Let it out and let it in)",
+      "Remember (Hey, Jude) to let her into your heart",
+      "Then you can start to make it better"
+    ];
+
+    let clozeAnswers = [];
+
+    function initFluencyCloze() {
+      const box = document.getElementById("lyrics-cloze-box");
+      let wordCounter = 0;
+      clozeAnswers = [];
+
+      rawLyricsLines.forEach(line => {
+        const lineDiv = document.createElement("div");
+        lineDiv.className = "flex flex-wrap items-center gap-x-1.5 gap-y-2";
+
+        const tokens = line.split(" ");
+        tokens.forEach(token => {
+          wordCounter++;
+          if (wordCounter % 15 === 0) {
+            // Extract leading/trailing punctuation so only the word is blanked
+            const match = token.match(/^([^A-Za-z0-9']*)([A-Za-z0-9'-]+)([^A-Za-z0-9']*)$/);
+            const lead = match ? match[1] : "";
+            const coreWord = match ? match[2] : token;
+            const trail = match ? match[3] : "";
+
+            const blankIdx = clozeAnswers.length;
+            clozeAnswers.push(coreWord);
+
+            if (lead) {
+              const s = document.createElement("span");
+              s.textContent = lead;
+              lineDiv.appendChild(s);
+            }
+
+            const wrapper = document.createElement("span");
+            wrapper.className = "inline-flex items-center gap-1";
+            wrapper.innerHTML = `
+              <input type="text" id="cloze-input-${blankIdx}" aria-label="Missing word ${blankIdx + 1}"
+                placeholder="(${blankIdx + 1})"
+                class="shiny-blue-box w-28 sm:w-32 px-2.5 py-0.5 rounded-lg text-center text-sm sm:text-base font-bold" />
+              <span id="cloze-fb-${blankIdx}" class="text-xs font-extrabold hidden"></span>
+            `;
+            lineDiv.appendChild(wrapper);
+
+            if (trail) {
+              const s2 = document.createElement("span");
+              s2.textContent = trail;
+              lineDiv.appendChild(s2);
+            }
+          } else {
+            const span = document.createElement("span");
+            span.textContent = token;
+            lineDiv.appendChild(span);
+          }
+        });
+
+        box.appendChild(lineDiv);
+      });
+
+      state.scores[10].total = clozeAnswers.length;
+    }
+
+    function checkActivity10() {
+      if (state.checked[10]) return;
+      let earned = 0;
+
+      clozeAnswers.forEach((correctWord, idx) => {
+        const input = document.getElementById(`cloze-input-${idx}`);
+        const fb = document.getElementById(`cloze-fb-${idx}`);
+        input.disabled = true;
+        input.classList.add("locked-field");
+        fb.classList.remove("hidden");
+
+        const userVal = input.value.trim().toLowerCase();
+        const keyVal = correctWord.toLowerCase();
+
+        if (userVal === keyVal) {
+          earned++;
+          input.style.borderColor = "#10b981";
+          fb.className = "text-xs font-extrabold text-emerald-600 dark:text-emerald-400";
+          fb.textContent = "✅";
+        } else {
+          input.style.borderColor = "#ef4444";
+          fb.className = "text-xs font-extrabold text-rose-600 dark:text-rose-400";
+          fb.textContent = `❌ (${correctWord})`;
+        }
+      });
+
+      const sum = document.getElementById("act10-summary");
+      sum.classList.remove("hidden");
+      sum.className = "mt-5 p-4 rounded-xl bg-sky-50 dark:bg-slate-900 border border-sky-300 dark:border-slate-700 font-bold text-sm";
+      sum.textContent = `Activity 10 Score: ${earned} out of ${clozeAnswers.length} missing lyrics completed accurately. Answers are now locked.`;
+      markActivityChecked(10, earned, clozeAnswers.length);
+    }
+
+    // ==========================================
+    // SUBMIT WORKSHEET & RESULTS ANALYTICS
+    // ==========================================
+    function submitWorksheet() {
+      // Allow user to check results even if not all activities are completed
+      document.querySelectorAll(".activity-section").forEach(sec => sec.classList.remove("active"));
+      document.getElementById("student-info-bar").classList.add("hidden");
+      const resultsSec = document.getElementById("results-section");
+      resultsSec.classList.remove("hidden");
+
+      const studentName = document.getElementById("student-name").value.trim() || "Student";
+      const m = document.getElementById("cal-month").value;
+      const d = document.getElementById("cal-day").value;
+      const y = document.getElementById("cal-year").value;
+      const dateStr = (m && d && y) ? `${m} ${d}, ${y}` : "Date Not Selected";
+
+      document.getElementById("report-student-meta").textContent = `Student: ${studentName}  |  Date: ${dateStr}`;
+
+      let totalEarned = 0;
+      let totalPossible = 0;
+      const breakdownContainer = document.getElementById("activity-breakdown-list");
+      breakdownContainer.innerHTML = "";
+
+      const barColors = [
+        "bg-blue-500", "bg-indigo-500", "bg-purple-500", "bg-pink-500", "bg-rose-500",
+        "bg-amber-500", "bg-emerald-500", "bg-teal-500", "bg-cyan-500", "bg-sky-500"
+      ];
+
+      for (let i = 1; i <= 10; i++) {
+        const sc = state.scores[i];
+        const isChecked = state.checked[i];
+        totalEarned += sc.earned;
+        totalPossible += sc.total;
+        const pct = sc.total > 0 ? Math.round((sc.earned / sc.total) * 100) : 0;
+
+        const item = document.createElement("div");
+        item.className = "p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700";
+        item.innerHTML = `
+          <div class="flex justify-between items-center text-sm font-bold mb-1.5">
+            <span>${sc.label}</span>
+            <span class="${isChecked ? 'text-blue-600 dark:text-sky-400' : 'text-amber-600 dark:text-amber-400'}">
+              ${sc.earned}/${sc.total} (${pct}%) ${isChecked ? '' : '• Unchecked'}
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div class="h-full ${barColors[i - 1]} rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        breakdownContainer.appendChild(item);
+      }
+
+      const overallPct = totalPossible > 0 ? Math.round((totalEarned / totalPossible) * 100) : 0;
+      document.getElementById("overall-score-display").textContent = `${overallPct}%`;
+      document.getElementById("overall-points-display").textContent = `${totalEarned} / ${totalPossible} Total Points`;
+
+      // Dynamic Teacher Feedback
+      const checkedCount = Object.values(state.checked).filter(Boolean).length;
+      let feedbackMsg = "";
+      if (overallPct >= 90) {
+        feedbackMsg = `Outstanding work, ${studentName}! You demonstrated exceptional mastery of English house vocabulary, reading comprehension, sentence structure, and Grade 4 morphology.`;
+      } else if (overallPct >= 75) {
+        feedbackMsg = `Great job, ${studentName}! You have a strong command of rooms, furniture, and home descriptions. Review the highlighted items below to reach 100% mastery.`;
+      } else if (overallPct >= 50) {
+        feedbackMsg = `Good effort, ${studentName}! You completed ${checkedCount} of 10 activities and built a solid foundation in house vocabulary. Follow the 8 targeted recommendations below to boost your score.`;
+      } else {
+        feedbackMsg = `Keep going, ${studentName}! You have started exploring house vocabulary (${checkedCount} of 10 activities checked so far). Use the 8 study recommendations below to practice each section step by step.`;
+      }
+      document.getElementById("overall-feedback-text").textContent = feedbackMsg;
+
+      generateRecommendations(overallPct);
+      renderCharts();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function returnToWorksheet() {
+      goToSection(state.currentSection);
+    }
+
+    function printResults() {
+      window.scrollTo(0, 0);
+      window.print();
+    }
+
+    // ==========================================
+    // 8 SPECIFIC RECOMMENDATIONS BASED ON USER ANSWERS & RESULTS
+    // ==========================================
+    function generateRecommendations(overallPct) {
+      const list = document.getElementById("recommendations-list");
+      list.innerHTML = "";
+      const recs = [];
+
+      const pctOf = (n) => state.scores[n].total > 0 ? (state.scores[n].earned / state.scores[n].total) * 100 : 0;
+
+      // 1. Completion check
+      const unchecked = [];
+      for (let i = 1; i <= 10; i++) {
+        if (!state.checked[i]) unchecked.push(state.scores[i].label);
+      }
+      if (unchecked.length > 0) {
+        recs.push(`Complete and click "Check Answers" on your remaining unchecked activities (${unchecked.slice(0, 3).join(", ")}${unchecked.length > 3 ? ", and others" : ""}) to record your full score.`);
+      } else {
+        recs.push(`Excellent consistency! You checked all 10 activities—now review any locked items marked in red to reinforce accurate spelling and grammar.`);
+      }
+
+      // 2. Writing (Activities 1 & 2)
+      if (pctOf(1) < 100 || pctOf(2) < 100) {
+        recs.push(`Writing Mechanics (Activities 1 & 2): Practice writing complete sentences about your own home that begin with a capital letter, include a subject and verb (e.g., "There is a sofa in the living room."), and end with a period.`);
+      } else {
+        recs.push(`Writing Extension (Activities 1 & 2): Expand your Pre-A1 sentences by adding descriptive adjectives (e.g., "The bright kitchen has a clean white refrigerator.").`);
+      }
+
+      // 3. Conversation (Activity 3)
+      if (pctOf(3) < 80) {
+        recs.push(`A2 House Tour Dialogue (Activity 3): Match key room clues in Person A's lines (such as "sofa," "stove," "shower," and "desk") to Person B's logical responses when giving a house tour.`);
+      } else {
+        recs.push(`Conversational Fluency (Activity 3): Role-play the 16-line house tour dialogue aloud with a partner, switching between Person A and Person B roles.`);
+      }
+
+      // 4. Vocabulary & Pronunciation (Activity 4)
+      if (pctOf(4) < 100) {
+        recs.push(`Pronunciation Practice (Activity 4): Replay the audio buttons for all 12 house vocabulary words—especially multi-syllable words like "refrigerator" and "television"—and repeat each aloud three times.`);
+      } else {
+        recs.push(`Active Vocabulary Labeling (Activity 4): Label 10 real objects inside your own house using sticky notes in English to reinforce long-term recall.`);
+      }
+
+      // 5. Dictation (Activity 5)
+      if (pctOf(5) < 80) {
+        recs.push(`Listening & Dictation Accuracy (Activity 5): Replay Audios 1–8 and pay close attention to articles ("a," "the"), commas in lists ("a sink, a toilet, and a shower"), and spelling of "comfortable" and "refrigerator."`);
+      } else {
+        recs.push(`Dictation Mastery (Activity 5): Challenge yourself to write 5 new dictation sentences describing appliances in your kitchen and bathroom without looking at the word bank.`);
+      }
+
+      // 6. Reading Comprehension (Activity 7)
+      if (pctOf(7) < 85) {
+        recs.push(`Reading Comprehension Scanning (Activity 7): Re-read "Things in My House" while listening to Audio 9, underlining each room name and the three objects inside it before answering detail questions.`);
+      } else {
+        recs.push(`Reading Summary Skill (Activity 7): Write a short 5-sentence paragraph modeled on "Things in My House" describing the rooms and furniture in your own home.`);
+      }
+
+      // 7. Syntax (Activity 8)
+      if (pctOf(8) < 80) {
+        recs.push(`A1 Word Order & Syntax (Activity 8): Remember English word order—place the subject first ("The sofa" or "There is a bed"), followed by the verb ("is" / "keeps"), and end with the room location ("in the living room.").`);
+      } else {
+        recs.push(`Syntax Fluency (Activity 8): Listen again to the 10 syntax audio buttons and shadow-speak each sentence at natural speed to build automatic grammar patterns.`);
+      }
+
+      // 8. Morphology & Song Fluency (Activities 9 & 10)
+      if (pctOf(9) < 80 || pctOf(10) < 80) {
+        recs.push(`Grade 4 Morphology & Listening Cloze (Activities 9 & 10): Review prefixes (un- = not, re- = again, pre- = before) and suffixes (-ful = full of, -less = without, -er = tool/person), and listen closely to Video 2 to catch linking words.`);
+      } else {
+        recs.push(`Word-Building & Rhythm Mastery (Activities 9 & 10): Create a personal mini-dictionary of 6 new house words using un-, re-, pre-, -ful, -less, and -er, and sing along with Video 2 to maintain smooth English rhythm.`);
+      }
+
+      // Render exact 8 recommendations
+      recs.slice(0, 8).forEach(text => {
+        const li = document.createElement("li");
+        li.textContent = text;
+        list.appendChild(li);
+      });
+    }
+
+    // ==========================================
+    // COLORFUL CHARTS & BAR GRAPHS (Chart.js)
+    // ==========================================
+    function renderCharts() {
+      const isDark = document.documentElement.classList.contains("dark");
+      const textColor = isDark ? "#f1f5f9" : "#1e293b";
+      const gridColor = isDark ? "rgba(148, 163, 184, 0.2)" : "rgba(100, 116, 139, 0.2)";
+
+      const labels = [];
+      const dataPcts = [];
+      let totalEarned = 0;
+      let totalPossible = 0;
+
+      for (let i = 1; i <= 10; i++) {
+        labels.push(`Act ${i}`);
+        const sc = state.scores[i];
+        totalEarned += sc.earned;
+        totalPossible += sc.total;
+        dataPcts.push(sc.total > 0 ? Math.round((sc.earned / sc.total) * 100) : 0);
+      }
+
+      const palette = [
+        "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#f43f5e",
+        "#f59e0b", "#10b981", "#14b8a6", "#06b6d4", "#0284c7"
+      ];
+
+      // Bar Graph
+      const barCtx = document.getElementById("barChart").getContext("2d");
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(barCtx, {
+        type: "bar",
+        data: {
+          labels: labels,
+          datasets: [{
+            label: "Score (%)",
+            data: dataPcts,
+            backgroundColor: palette,
+            borderRadius: 8,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { color: textColor, callback: (v) => v + "%" },
+              grid: { color: gridColor }
+            },
+            x: {
+              ticks: { color: textColor, font: { weight: "bold" } },
+              grid: { display: false }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+
+      // Doughnut Chart
+      const doughCtx = document.getElementById("doughnutChart").getContext("2d");
+      if (doughnutChartInstance) doughnutChartInstance.destroy();
+      const remaining = Math.max(0, totalPossible - totalEarned);
+
+      doughnutChartInstance = new Chart(doughCtx, {
+        type: "doughnut",
+        data: {
+          labels: ["Points Earned", "Points Missed / Remaining"],
+          datasets: [{
+            data: [totalEarned, remaining],
+            backgroundColor: ["#10b981", "#f43f5e"],
+            borderColor: isDark ? "#0f172a" : "#ffffff",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "62%",
+          plugins: {
+            legend: {
+              position: "bottom",
+              labels: { color: textColor, font: { weight: "bold" } }
+            }
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>
